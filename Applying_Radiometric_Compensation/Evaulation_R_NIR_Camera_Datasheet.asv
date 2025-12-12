@@ -1,0 +1,31 @@
+function [refR,refNIR]= Evaulation_R_NIR_Camera_Datasheet(rawR,rawNIR,irradiance) 
+
+bitnumber=16;
+black_level=3200;
+
+sensor_gain_R=1.000;
+sensor_gain_NIR=1.021;
+
+sensor_estimated_R=0.182000;
+exponent_6=exp(6);
+sensor_gain_adjustment_R=0.558774;
+sensor_gain_adjustment_NIR=0.969294;
+%irradiance=9762.866;
+
+normalizeBaseBitNumber=2^bitnumber;
+
+Iblack_level=black_level/normalizeBaseBitNumber;
+
+%%% R
+IR=rawR./normalizeBaseBitNumber;
+
+cameraR=(IR-Iblack_level)./(sensor_gain_R*(sensor_estimated_R/exponent_6));
+
+refR=(cameraR.*sensor_gain_adjustment_R)./(irradiance);
+
+%%% NIR
+INIR=rawNIR./normalizeBaseBitNumber;
+
+cameraNIR=(INIR-Iblack_level)./(sensor_gain_R*(sensor_estimated_R/exponent_6));
+
+refNIR=(cameraNIR.*sensor_gain_adjustment)./(irradiance);
